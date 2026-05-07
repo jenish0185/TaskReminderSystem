@@ -1,13 +1,17 @@
 import { Router } from "express";
 import {
-  createTask,
-  getAllTasks,
-  getTaskById,
-  updateTask,
-  deleteTask
+    createTask,
+    getAllTasks,
+    getTaskById,
+    updateTask,
+    deleteTask,
 } from "../controllers/taskController.js";
+import { authenticate } from "../middleware/authMiddleware.js";
 
 const router = Router();
+
+router.use(authenticate); // ← protects all task routes
+
 
 /**
  * @swagger
@@ -32,10 +36,21 @@ router.post("/", createTask);
  * @swagger
  * /tasks:
  *   get:
- *     summary: Get all tasks
+ *     summary: Get all tasks (paginated)
+ *     parameters:
+ *       - in: query
+ *         name: page
+ *         schema:
+ *           type: integer
+ *         description: Page number (default 1)
+ *       - in: query
+ *         name: limit
+ *         schema:
+ *           type: integer
+ *         description: Items per page (default 10)
  *     responses:
  *       200:
- *         description: A list of tasks
+ *         description: Paginated list of tasks
  *       500:
  *         description: Internal server error
  */
